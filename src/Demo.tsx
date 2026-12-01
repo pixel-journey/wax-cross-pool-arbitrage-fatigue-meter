@@ -15,7 +15,7 @@ export function Demo() {
       <h1>Seconds between attempts</h1>
       <p className="lede">
         Default gap is 20 seconds. Ready means the cooldown elapsed — not that a swap should be
-        sent.
+        sent. Progress is elapsed / gap, clamped to [0, 1].
       </p>
 
       <label>
@@ -41,7 +41,9 @@ export function Demo() {
 
       {live.ok ? (
         <p>
-          {live.ready ? "Ready" : `Wait ${live.waitSec}s`} (last=100, now={100 + elapsed})
+          {live.ready ? "Ready" : `Wait ${live.waitSec}s`} · progress{" "}
+          <strong>{(live.progress * 100).toFixed(0)}%</strong> · readyAt {live.readyAt}{" "}
+          (last=100, now={100 + elapsed})
         </p>
       ) : (
         <p>{live.reason}</p>
@@ -52,7 +54,8 @@ export function Demo() {
         <ul>
           {timeline.map((row) => (
             <li key={row.at}>
-              {row.label}: {row.result.ready ? "ready" : `wait ${row.result.waitSec}`}
+              {row.label}: {row.result.ready ? "ready" : `wait ${row.result.waitSec}`}{" "}
+              ({(row.result.progress * 100).toFixed(0)}%)
             </li>
           ))}
         </ul>
