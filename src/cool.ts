@@ -2,11 +2,55 @@
  * Seconds left before another attempt. Not an arbitrage decision.
  */
 
-export function cooled(lastSec: number, nowSec: number, gapSec = 20): { ready: boolean; waitSec: number } {
-  if (!Number.isInteger(lastSec) || lastSec < 0) throw new Error("lastSec must be a non-negative integer");
-  if (!Number.isInteger(nowSec) || nowSec < 0) throw new Error("nowSec must be a non-negative integer");
-  if (!Number.isInteger(gapSec) || gapSec < 1 || gapSec > 3600) throw new Error("gapSec must be an integer from 1 to 3600");
+export type CoolResult = { ready: boolean; waitSec: number };
+
+export function cooled(
+  lastSec: number,
+  nowSec: number,
+  gapSec = 20
+): CoolResult {
+  if (!Number.isInteger(lastSec) || lastSec < 0) {
+    throw new Error("lastSec must be a non-negative integer");
+  }
+  if (!Number.isInteger(nowSec) || nowSec < 0) {
+    throw new Error("nowSec must be a non-negative integer");
+  }
+  if (!Number.isInteger(gapSec) || gapSec < 1 || gapSec > 3600) {
+    throw new Error("gapSec must be an integer from 1 to 3600");
+  }
   if (nowSec < lastSec) throw new Error("nowSec is before lastSec");
   const waitSec = Math.max(0, lastSec + gapSec - nowSec);
   return { ready: waitSec === 0, waitSec };
+}
+
+/**
+ * Safe form that returns a reason instead of throwing (UI-friendly).
+ */
+export function cooledSafe(
+  lastSec: number,
+  nowSec: number,
+  gapSec = 20
+): { ok: false; reason: string } | ({ ok: true } & CoolResult) {
+  try {
+    const row = cooled(lastSec, nowSec, gapSec);
+    return { ok: true, ...row };
+  } catch (e) {
+    return { ok: false, reason: e instanceof Error ? e.message : "invalid times" };
+  }
+}
+
+/** Sample timeline for demos: last at 100, configurable gap. */
+export function demoTimeline(
+  gapSec = 20
+): { at: number; label: string; result: CoolResult }[] {
+  const last = 100;
+  const offsets = [0, 10, 19, 20, 25];
+  return offsets.map((d) => {
+    const at = last + d;
+    return {
+      at,
+      label: d === 0 ? "same second" : `+${d}s`,
+      result: cooled(last, at, gapSec),
+    };
+  });
 }
