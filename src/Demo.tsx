@@ -1,18 +1,62 @@
 "use client";
 
-import { cooled } from "./cool";
+import { useMemo, useState } from "react";
+import { cooledSafe, demoTimeline } from "./cool";
 
 export function Demo() {
-  const early = cooled(100, 110);
-  const later = cooled(100, 120);
+  const [gap, setGap] = useState(20);
+  const [elapsed, setElapsed] = useState(10);
+  const timeline = useMemo(() => demoTimeline(gap), [gap]);
+  const live = cooledSafe(100, 100 + elapsed, gap);
+
   return (
     <main className="wrap">
       <p className="kicker">Educational reference</p>
-      <h1>Twenty seconds between attempts</h1>
-      <p className="lede">Ten seconds after the last attempt, 10 remain. At 20 seconds it is ready. Ready does not mean a swap should be sent.</p>
-      <p>
-        At +10s, wait {early.waitSec}. At +20s, ready {String(later.ready)}.
+      <h1>Seconds between attempts</h1>
+      <p className="lede">
+        Default gap is 20 seconds. Ready means the cooldown elapsed — not that a swap should be
+        sent.
       </p>
+
+      <label>
+        Gap (seconds)
+        <input
+          type="number"
+          min={1}
+          max={3600}
+          value={gap}
+          onChange={(e) => setGap(Number(e.target.value) || 1)}
+        />
+      </label>
+      <label>
+        Seconds since last attempt
+        <input
+          type="number"
+          min={0}
+          max={3600}
+          value={elapsed}
+          onChange={(e) => setElapsed(Number(e.target.value) || 0)}
+        />
+      </label>
+
+      {live.ok ? (
+        <p>
+          {live.ready ? "Ready" : `Wait ${live.waitSec}s`} (last=100, now={100 + elapsed})
+        </p>
+      ) : (
+        <p>{live.reason}</p>
+      )}
+
+      <section>
+        <h2>Timeline (last=100)</h2>
+        <ul>
+          {timeline.map((row) => (
+            <li key={row.at}>
+              {row.label}: {row.result.ready ? "ready" : `wait ${row.result.waitSec}`}
+            </li>
+          ))}
+        </ul>
+      </section>
     </main>
   );
 }
