@@ -2,7 +2,14 @@
  * Seconds left before another attempt. Not an arbitrage decision.
  */
 
-export type CoolResult = { ready: boolean; waitSec: number };
+export type CoolResult = {
+  ready: boolean;
+  waitSec: number;
+  /** 0 at the attempt, 1 when ready (clamped). */
+  progress: number;
+  /** Absolute second when ready (lastSec + gapSec). */
+  readyAt: number;
+};
 
 export function cooled(
   lastSec: number,
@@ -19,8 +26,11 @@ export function cooled(
     throw new Error("gapSec must be an integer from 1 to 3600");
   }
   if (nowSec < lastSec) throw new Error("nowSec is before lastSec");
-  const waitSec = Math.max(0, lastSec + gapSec - nowSec);
-  return { ready: waitSec === 0, waitSec };
+  const readyAt = lastSec + gapSec;
+  const waitSec = Math.max(0, readyAt - nowSec);
+  const elapsed = nowSec - lastSec;
+  const progress = Math.max(0, Math.min(1, elapsed / gapSec));
+  return { ready: waitSec === 0, waitSec, progress, readyAt };
 }
 
 /**
