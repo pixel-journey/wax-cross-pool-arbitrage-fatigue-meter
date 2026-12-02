@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cooled, cooledSafe, demoTimeline } from "./cool";
+import { compareCool, cooled, cooledSafe, demoTimeline } from "./cool";
 
 describe("cooled", () => {
   it("waits 10 at +10 and is ready at +20", () => {
@@ -30,5 +30,15 @@ describe("cooled", () => {
     const boundary = rows.find((r) => r.label === "+20s");
     expect(boundary?.result.ready).toBe(true);
     expect(boundary?.result.progress).toBe(1);
+  });
+
+  it("compareCool: gap 10 is ready at +10 while gap 20 still waits", () => {
+    const row = compareCool(100, 110, 10, 20);
+    expect(row.ok).toBe(true);
+    if (!row.ok) return;
+    expect(row.aReadyFirst).toBe(true);
+    expect(row.a.waitSec).toBe(0);
+    expect(row.b.waitSec).toBe(10);
+    expect(row.waitDelta).toBe(-10);
   });
 });
