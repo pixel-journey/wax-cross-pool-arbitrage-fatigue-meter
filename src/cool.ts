@@ -49,6 +49,33 @@ export function cooledSafe(
   }
 }
 
+/**
+ * Same last and now, two gaps. waitDelta is a.waitSec - b.waitSec.
+ * A shorter gap can be ready while the longer one still waits.
+ */
+export function compareCool(
+  lastSec: number,
+  nowSec: number,
+  gapA: number,
+  gapB: number
+):
+  | { ok: false; reason: string }
+  | { ok: true; a: CoolResult; b: CoolResult; waitDelta: number; aReadyFirst: boolean } {
+  try {
+    const a = cooled(lastSec, nowSec, gapA);
+    const b = cooled(lastSec, nowSec, gapB);
+    return {
+      ok: true,
+      a,
+      b,
+      waitDelta: a.waitSec - b.waitSec,
+      aReadyFirst: a.ready && !b.ready,
+    };
+  } catch (e) {
+    return { ok: false, reason: e instanceof Error ? e.message : "invalid times" };
+  }
+}
+
 /** Sample timeline for demos: last at 100, configurable gap. */
 export function demoTimeline(
   gapSec = 20
