@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareCool, cooled, cooledSafe, demoTimeline, secondsPastReady } from "./cool";
+import { compareCool, cooled, cooledSafe, demoTimeline, isReady, secondsPastReady } from "./cool";
 
 describe("cooled", () => {
   it("waits 10 at +10 and is ready at +20", () => {
@@ -9,12 +9,14 @@ describe("cooled", () => {
       progress: 0.5,
       readyAt: 120,
     });
+    expect(isReady(100, 110, 20)).toBe(false);
     expect(cooled(100, 120, 20)).toEqual({
       ready: true,
       waitSec: 0,
       progress: 1,
       readyAt: 120,
     });
+    expect(isReady(100, 120, 20)).toBe(true);
   });
 
   it("exact boundary is ready", () => {
