@@ -33,6 +33,11 @@ export function cooled(
   return { ready: waitSec === 0, waitSec, progress, readyAt };
 }
 
+/** True when the gap has elapsed (exact boundary is ready). */
+export function isReady(lastSec: number, nowSec: number, gapSec = 20): boolean {
+  return cooled(lastSec, nowSec, gapSec).ready;
+}
+
 /**
  * Safe form that returns a reason instead of throwing (UI-friendly).
  */
