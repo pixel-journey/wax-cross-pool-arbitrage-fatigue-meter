@@ -76,6 +76,17 @@ export function compareCool(
   }
 }
 
+/** Seconds already past readyAt (0 while still waiting). */
+export function secondsPastReady(
+  lastSec: number,
+  nowSec: number,
+  gapSec = 20
+): number {
+  const row = cooled(lastSec, nowSec, gapSec);
+  if (!row.ready) return 0;
+  return nowSec - row.readyAt;
+}
+
 /** Sample timeline for demos: last at 100, configurable gap. */
 export function demoTimeline(
   gapSec = 20
