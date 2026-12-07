@@ -108,6 +108,16 @@ export function secondsPastReady(
   return nowSec - row.readyAt;
 }
 
+/** Floor basis points of gap elapsed (0–10000). */
+export function waitProgressBps(
+  lastSec: number,
+  nowSec: number,
+  gapSec = 20
+): number {
+  const row = cooled(lastSec, nowSec, gapSec);
+  return Math.floor(row.progress * 10_000);
+}
+
 /** Sample timeline for demos: last at 100, configurable gap. */
 export function demoTimeline(
   gapSec = 20
