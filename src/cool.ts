@@ -49,6 +49,11 @@ export function isExactReady(lastSec: number, nowSec: number, gapSec = 20): bool
   return row.ready && nowSec === row.readyAt;
 }
 
+/** True when nowSec is strictly after readyAt. */
+export function isPastReady(lastSec: number, nowSec: number, gapSec = 20): boolean {
+  return secondsPastReady(lastSec, nowSec, gapSec) > 0;
+}
+
 /**
  * Safe form that returns a reason instead of throwing (UI-friendly).
  */
