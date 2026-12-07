@@ -38,6 +38,11 @@ export function isReady(lastSec: number, nowSec: number, gapSec = 20): boolean {
   return cooled(lastSec, nowSec, gapSec).ready;
 }
 
+/** True while still waiting for the gap to elapse. */
+export function isCooling(lastSec: number, nowSec: number, gapSec = 20): boolean {
+  return !cooled(lastSec, nowSec, gapSec).ready;
+}
+
 /**
  * Safe form that returns a reason instead of throwing (UI-friendly).
  */
