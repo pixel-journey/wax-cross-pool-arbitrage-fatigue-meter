@@ -43,6 +43,12 @@ export function isCooling(lastSec: number, nowSec: number, gapSec = 20): boolean
   return !cooled(lastSec, nowSec, gapSec).ready;
 }
 
+/** True only on the inclusive boundary: nowSec === readyAt. */
+export function isExactReady(lastSec: number, nowSec: number, gapSec = 20): boolean {
+  const row = cooled(lastSec, nowSec, gapSec);
+  return row.ready && nowSec === row.readyAt;
+}
+
 /**
  * Safe form that returns a reason instead of throwing (UI-friendly).
  */
