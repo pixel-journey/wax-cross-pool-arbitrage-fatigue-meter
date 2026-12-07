@@ -54,6 +54,12 @@ export function isPastReady(lastSec: number, nowSec: number, gapSec = 20): boole
   return secondsPastReady(lastSec, nowSec, gapSec) > 0;
 }
 
+/** True when nowSec equals lastSec (progress is zero). */
+export function isAtStart(lastSec: number, nowSec: number, gapSec = 20): boolean {
+  cooled(lastSec, nowSec, gapSec);
+  return nowSec === lastSec;
+}
+
 /**
  * Safe form that returns a reason instead of throwing (UI-friendly).
  */
