@@ -124,6 +124,11 @@ export function waitProgressBps(
   return Math.floor(row.progress * 10_000);
 }
 
+/** True when wait progress is exactly half the gap (5000 bps). Not an arbitrage decision. */
+export function isHalfGap(lastSec: number, nowSec: number, gapSec = 20): boolean {
+  return waitProgressBps(lastSec, nowSec, gapSec) === 5_000;
+}
+
 /** Sample timeline for demos: last at 100, configurable gap. */
 export function demoTimeline(
   gapSec = 20
